@@ -158,3 +158,8 @@ added by LaHo Music Player should carry their own SPDX header with
   and the static app shortcut "Hỏi LaHo" (`xml/laho_shortcuts.xml`), all opening `AssistantActivity`
   with `EXTRA_START_VOICE`. New permission `RECORD_AUDIO` (asked at first use). Evaluation:
   `docs/thesis/data/voice_commands_template.csv`, `docs/thesis/scripts/eval_voice.py`.
+- 2026-12-01: added thesis evaluation documentation only: a device checklist for the Mi 11 Ultra,
+  a preregistered-style blind ABX protocol and standard-library analysis script, Vietnamese
+  assistant satisfaction survey and participant information/consent sheet, anonymised CSV
+  templates, and an updated technical chapter outline (`docs/thesis`). No application behaviour,
+  dependency or user data flow changed.

@@ -1,5 +1,16 @@
 # Dữ liệu và bản nháp khóa luận
 
+## Thử máy và đánh giá người dùng
+
+- Checklist thử `rc/1` trên Mi 11, USB DAC và Android TV emulator:
+  [`TEST_CHECKLIST.md`](TEST_CHECKLIST.md).
+- Quy trình ABX, phiếu hài lòng, thông tin/đồng ý tham gia và mẫu CSV: thư mục [`eval/`](eval/).
+- Phân tích ABX (chỉ dùng thư viện chuẩn Python):
+
+```bash
+python docs/thesis/scripts/eval_abx.py docs/thesis/eval/abx_results.csv
+```
+
 ## Gán nhãn tâm trạng (để đo độ chính xác mood index)
 
 1. Trên Mi 11, mở trợ lý LaHo, gõ `/index` (đợi xong) rồi `/mood export`. Lấy file

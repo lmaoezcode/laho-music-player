@@ -4,9 +4,11 @@ Số liệu trong ngoặc vuông `[ĐO]` là chỗ cần điền sau khi đo ở
 
 ## Chương A. Kiến trúc tổng thể
 - Fork GPL-3.0 của Rhythm (Kotlin, Jetpack Compose, Media3 1.11). Mã mới nằm trong package
-  `vn.laho.musicplayer` (dsp, usb, assistant, mood, và sau khi gộp: drive, metadata); chỉ chèn vài
+  `vn.laho.musicplayer` (audio, dsp, usb, signal, assistant, mood, suggest, drive, backup, metadata,
+  privacy, voice, tv); chỉ chèn vài
   điểm móc vào mã gốc để vẫn gộp được bản sửa từ upstream. Danh sách sửa đổi: `FORK_NOTICE.md`.
 - Một quyết định duy nhất cho đường âm thanh: `AudioOutputPolicy` (chuẩn / DSP float / USB bit-perfect).
+- Các gateway nhỏ cô lập Media3, Room, Google Drive và Android để logic thuần có thể unit test.
 
 ## Chương B. Xử lý âm thanh số: PEQ 32-bit float
 - Vấn đề: Media3 bỏ qua `AudioProcessor` khi xuất float, hoặc cắt về 16-bit nếu không.
@@ -40,12 +42,37 @@ Số liệu trong ngoặc vuông `[ĐO]` là chỗ cần điền sau khi đo ở
 - `ToolRegistry`/`AssistantTool`, `OfflineCommandParser` (bỏ dấu) chạy trước, Gemini
   (Firebase AI Logic, function calling) khi cần; độ trễ offline < 100 ms, Gemini flash-lite trung
   vị ~1,5 s.
+- Agent đa bước chạy tối đa 6 tool, hiển thị tiến độ, dừng khi lỗi/không có kết quả; tải Drive và
+  xoá hàng đợi bắt buộc xác nhận từ người dùng. Tool playlist, queue và sleep timer dùng gateway
+  tới dữ liệu/dịch vụ sẵn có của Rhythm.
 - Mood index: không gian valence/arousal, đặc trưng âm thanh (STFT, nhịp, độ rõ xung), phân loại bằng
   LLM theo lô, hiệu chỉnh theo phân vị thư viện; đánh giá bằng `scripts/eval_mood.py` `[ĐO]`.
-- Drive tối thiểu (đăng nhập, tìm, tải có xác nhận); metadata MusicBrainz (gợi ý rồi người dùng duyệt).
+- Gợi ý theo ngữ cảnh: mood + buổi trong ngày + lịch sử nghe, trừ phạt nghe gần đây/bỏ qua; đánh giá
+  offline replay bằng hit rate/recall/precision@k và các baseline `[ĐO]`.
+- Drive tối thiểu (đăng nhập, tìm, tải có xác nhận); metadata MusicBrainz (gợi ý rồi người dùng duyệt);
+  sao lưu thủ công PEQ/mood/metadata vào Drive appData và khôi phục theo kiểu gộp.
 - An toàn: tên tệp từ Drive chỉ là dữ liệu; xác nhận trước khi tải; chế độ hàng loạt không sửa tệp.
+- Công tắc riêng tư chặn Gemini ngay ở mỗi request; âm thanh, đường dẫn và URI không được gửi lên.
+  Drive và MusicBrainz là luồng riêng do người dùng chủ động gọi.
 
-## Chương E. Hạn chế và hướng phát triển
+## Chương E. Tương tác đa thiết bị và giọng nói
+- Vosk tiếng Việt chạy offline; model tải theo yêu cầu và được kiểm kích thước/MD5. So sánh Vosk với
+  recognizer hệ thống bằng exact match, WER và tỷ lệ chạy đúng lệnh `[ĐO]`.
+- Nút micro hỗ trợ chạm để bật/tắt và giữ để nói; có lối tắt “Hỏi LaHo”.
+- Cùng APK hỗ trợ Android TV: Leanback launcher, focus D-pad, overscan-safe layout, media/search key;
+  mọi thay đổi TV được chặn bằng `TvDevice` để không đổi giao diện điện thoại.
+
+## Chương F. Phương pháp đánh giá
+- Kiểm thử máy thật theo `docs/thesis/TEST_CHECKLIST.md`: playback, DSP/PEQ, USB ở 6 sample rate,
+  trợ lý, Drive/backup/privacy, Vosk và Android TV emulator; lưu bằng chứng và mã lỗi.
+- ABX mù: 20 lượt/người/condition cho USB so với AudioFlinger và PEQ bật/tắt; ngẫu nhiên hóa A/B/X;
+  báo k/n, Wilson 95% và p-value nhị thức, phân tích riêng từng condition (`scripts/eval_abx.py`).
+- Khảo sát 10–15 người với 12 câu Likert về tính dễ dùng, đúng ý, tốc độ, an toàn, riêng tư và hài
+  lòng; báo phân bố/trung vị và phản hồi mở `[ĐO]`.
+- Đạo đức: tham gia tự nguyện, âm lượng an toàn, mã giả danh, không thu âm; đối chiếu biểu mẫu/quy
+  định của trường trước khi thu dữ liệu.
+
+## Chương G. Hạn chế và hướng phát triển
 Crossfade ở chế độ USB; hiệu ứng cũ của Rhythm không chạy khi DSP bật; APK release không dùng được
 Gemini nếu không cài qua Play (Play Integrity); Drive OAuth ở chế độ Testing; MusicBrainz chỉ miễn phí
-cho mục đích phi thương mại; Android TV và Windows là hướng tiếp theo.
+cho mục đích phi thương mại; mới thử DAC Sonata BHD và một nhóm người dùng nhỏ; Windows là hướng tiếp theo.
