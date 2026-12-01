@@ -109,3 +109,15 @@ added by LaHo Music Player should carry their own SPDX header with
   Spotify search, Deezer, Lyrically/iTunes, BetterLyrics, Wikipedia, Apple Music canvas and
   album descriptions) and removed the hardcoded Apple Music token from `app/build.gradle.kts`.
   LRCLIB lyrics and LaHo's MusicBrainz lookup remain.
+- 2026-10-29: added a privacy switch "Allow online AI (Gemini)" and an explanation
+  page (`vn.laho.musicplayer.privacy`: `AiPrivacySettings` in its own
+  SharedPreferences, `GatedOnlineAssistant`, `LibrarySummary`, `AiPrivacyActivity`),
+  hooked into `GeminiAssistant.createOrNull`, `AndroidMoodIndexing.indexer`,
+  `/index`, `/bench`, the assistant screen and the external capabilities settings
+  screen. Default ON in debuggable builds, OFF otherwise until the user turns it on.
+  Data sent to Google Gemini (Firebase AI Logic) is limited to the user's utterance,
+  a capped library summary (song count, 10 genres, 10 artists, 5 sample titles,
+  names truncated), tool results, and, for `/index`, title/artist/album/genre/year
+  plus four numbers derived from audio. Audio, file paths/URIs and song ids are
+  never sent. MusicBrainz (`/meta`) and Google Drive (`/drive`) are separate,
+  user-started actions and are not affected by the switch.
