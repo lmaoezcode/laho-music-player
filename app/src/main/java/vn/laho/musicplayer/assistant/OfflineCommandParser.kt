@@ -87,11 +87,15 @@ class OfflineCommandParser {
         // "nhạc cho lúc này", "gợi ý nhạc", "nhạc buổi sáng", "daily mix" → suggestion tools.
         SuggestPhrases.parse(foldedBody)?.let { return it }
 
+        // A named playlist is more specific than mood words that may occur in its name.
+        // Daily-mix phrases above keep precedence over "playlist hôm nay".
+        val playlist = parsePlaylistPlay(body.substring(0, command.length), command)
+        val playlistName = playlist?.args?.get("name") as? String
+        if (playlistName?.firstOrNull()?.isUpperCase() == true) return playlist
+
         // "bật nhạc buồn", "phát vài bài nhẹ nhàng để học", "nhạc tập gym" → mood index.
         parseMoodPlay(foldedBody)?.let { return it }
-
-        // "phát playlist Chill ngẫu nhiên".
-        parsePlaylistPlay(body.substring(0, command.length), command)?.let { return it }
+        playlist?.let { return it }
 
         // "phát bài …": keep the rest verbatim (song titles may end in "đi", "nhà"…).
         return parsePlayQuery(body, foldedBody)
@@ -101,7 +105,7 @@ class OfflineCommandParser {
     private fun parseAgentCommand(core: String, c: String): ToolCall? {
         if (SLEEP_CANCEL.matches(c)) return ToolCall("sleep_timer", mapOf("minutes" to 0))
         (SLEEP_TIMER.matchEntire(c) ?: SLEEP_TIMER_REVERSED.matchEntire(c))?.let { m ->
-            val n = m.groupValues[1].toInt()
+            val n = VietnameseText.number(m.groupValues[1]) ?: return null
             val minutes = if (m.groupValues[2] in HOUR_UNITS) n * 60 else n
             return ToolCall("sleep_timer", mapOf("minutes" to minutes))
         }
@@ -109,7 +113,7 @@ class OfflineCommandParser {
         QUEUE_ADD.matchEntire(c)?.let { m ->
             val range = m.groups[2]?.range ?: return null
             val selector = selectorArgs(core.substring(range.first, range.last + 1)) ?: return null
-            val count = m.groups[1]?.value?.toIntOrNull()
+            val count = m.groups[1]?.value?.let(VietnameseText::number)
             return ToolCall("queue_add", selector + listOfNotNull(count?.let { "count" to it }))
         }
         CREATE_PLAYLIST.matchEntire(c)?.let { m ->
@@ -125,7 +129,7 @@ class OfflineCommandParser {
                 foldedRest = foldedRest.removeRange(nm.range)
             }
             PLAYLIST_COUNT.find(foldedRest)?.let { cm ->
-                args["limit"] = cm.groupValues[1].toInt()
+                args["limit"] = VietnameseText.number(cm.groupValues[1]) ?: return null
                 rest = rest.removeRange(cm.range)
             }
             val selector = selectorArgs(rest) ?: return null
@@ -164,15 +168,18 @@ class OfflineCommandParser {
 
     private fun parseControl(c: String): ToolCall? {
         VOLUME_SET.matchEntire(c)?.let {
-            return ToolCall("set_volume", mapOf("level" to it.groupValues[1].toInt()))
+            val level = VietnameseText.number(it.groupValues[1]) ?: return null
+            return ToolCall("set_volume", mapOf("level" to level))
         }
         if (MUTE.matches(c)) return ToolCall("set_volume", mapOf("level" to 0))
         VOLUME_UP.matchEntire(c)?.let {
-            val amount = it.groupValues[1].toIntOrNull() ?: DEFAULT_VOLUME_STEP
+            val amount = it.groupValues[1].takeIf { value -> value.isNotBlank() }?.let(VietnameseText::number)
+                ?: DEFAULT_VOLUME_STEP
             return ToolCall("set_volume", mapOf("delta" to amount))
         }
         VOLUME_DOWN.matchEntire(c)?.let {
-            val amount = it.groupValues[1].toIntOrNull() ?: DEFAULT_VOLUME_STEP
+            val amount = it.groupValues[1].takeIf { value -> value.isNotBlank() }?.let(VietnameseText::number)
+                ?: DEFAULT_VOLUME_STEP
             return ToolCall("set_volume", mapOf("delta" to -amount))
         }
         if (NEXT.matches(c)) return control("next")
@@ -217,6 +224,8 @@ class OfflineCommandParser {
         SAFE_TRAILING.find(VietnameseText.fold(rest))?.let { rest = rest.substring(0, it.range.first).trim() }
         val foldedRest = VietnameseText.fold(rest)
         if (rest.isEmpty() || TRAILING_FILLERS.replace(" $foldedRest", "").isBlank()) return control("play")
+        val kind = m.groups[1]?.value
+        if (AMBIGUOUS_PLAY_TARGET.matches(foldedRest) || kind != null && foldedRest in AMBIGUOUS_DESCRIPTIONS) return null
 
         // "… của <nghệ sĩ>" / "… by <artist>"
         val artistMatch = ARTIST_SPLIT.find(foldedRest)
@@ -255,28 +264,29 @@ class OfflineCommandParser {
         private val SHUFFLE = Regex("ngau nhien|tron|shuffle")
 
         private val HOUR_UNITS = setOf("gio", "tieng", "h")
+        private const val NUMBER = VietnameseText.NUMBER_PATTERN
         private const val TIME_UNIT = "\\s*(phut|p|gio|tieng|h)(?:\\s+nua)?"
         private val SLEEP_TIMER = Regex(
             "(?:hen gio(?: tat(?: nhac)?| ngu)?|dat (?:hen )?gio(?: tat(?: nhac)?)?|sleep timer|(?:tat|dung|ngung) nhac)\\s+" +
-                "(?:(?:sau|trong|la|thanh|khoang)\\s+)?(\\d{1,3})$TIME_UNIT(?:\\s+(?:thi\\s+)?(?:tat|dung|ngung)(?: nhac)?)?",
+                "(?:(?:sau|trong|la|thanh|khoang)\\s+)?($NUMBER)$TIME_UNIT(?:\\s+(?:thi\\s+)?(?:tat|dung|ngung)(?: nhac)?)?",
         )
-        private val SLEEP_TIMER_REVERSED = Regex("(\\d{1,3})$TIME_UNIT\\s+(?:sau\\s+|nua\\s+)?(?:thi\\s+)?(?:tat|dung|ngung)(?: nhac)?")
+        private val SLEEP_TIMER_REVERSED = Regex("($NUMBER)$TIME_UNIT\\s+(?:sau\\s+|nua\\s+)?(?:thi\\s+)?(?:tat|dung|ngung)(?: nhac)?")
         private val SLEEP_CANCEL = Regex("(?:huy|tat|bo|xoa)(?: bo)? (?:hen gio(?: tat nhac| ngu)?|sleep timer)")
         private const val QUEUE = "(?:hang doi|danh sach cho|queue|danh sach phat hien tai)"
         private val QUEUE_CLEAR = Regex("(?:xoa|don|lam trong|clear)(?: het| sach)?(?: (?:toan bo|tat ca|het|ca))? $QUEUE")
         private val QUEUE_ADD = Regex(
-            "(?:them|cho|bo|add|xep|dua)\\s+(?:(\\d{1,2})\\s+)?(?:(?:bai hat|bai|ca khuc)\\s+)?(.+?)\\s+(?:vao|toi|den|into|to)\\s+(?:cuoi\\s+)?$QUEUE",
+            "(?:them|cho|bo|add|xep|dua)\\s+(?:($NUMBER)\\s+)?(?:(?:bai hat|bai|ca khuc)\\s+)?(.+?)\\s+(?:vao|toi|den|into|to)\\s+(?:cuoi\\s+)?$QUEUE",
         )
         private val CREATE_PLAYLIST = Regex("(?:tao|lam|lap)\\s+(?:(?:mot|1)\\s+)?(?:playlist|danh sach phat|list nhac)(?:\\s+moi)?\\s+(.+)")
-        private val PLAYLIST_COUNT = Regex("(?:\\s+(?:gom|voi|co|khoang|tam))?\\s*(\\d{1,3})\\s*(?:bai hat|bai|ca khuc)\\b")
+        private val PLAYLIST_COUNT = Regex("(?:\\s+(?:gom|voi|co|khoang|tam))?\\s*($NUMBER)\\s*(?:bai hat|bai|ca khuc)\\b")
         private val PLAYLIST_NAME = Regex("^\\s*(?:ten(?: la)?|la)\\s+(.+?)\\s+(?=gom|voi|co|tu|theo)(?:gom|voi|co|tu|theo)")
-        private val PLAY_PLAYLIST = Regex("(?:phat|mo|bat|nghe|choi|play)\\s+(ngau nhien\\s+|tron\\s+)?playlist\\s+(.+?)(\\s+(?:ngau nhien|tron bai|shuffle))?")
+        private val PLAY_PLAYLIST = Regex("(?:phat|mo|bat|nghe|choi|play)\\s+(ngau nhien\\s+|tron\\s+|random\\s+)?playlist\\s+(.+?)(\\s+(?:ngau nhien|tron bai|shuffle|random))?")
         private val MOOD_PREFIX = Regex("^(?:(?:cac|nhung|vai|may) )?(?:(?:bai hat|bai|nhac|ca khuc) )?(?:de |cho |kieu )?")
         private val GENERIC_SONG_WORDS = setOf("bai", "bai hat", "ca khuc", "nhac", "")
 
         private val LEADING_FILLERS = Regex(
             "^(?:(?:hey|ok|okay|e|ei|oi|laho|tro ly|nay|lam on|vui long|hay|giup (?:toi|minh|em)|" +
-                "(?:toi|minh|em) muon|muon)\\s*[,!.]?\\s+)+",
+                "cho (?:toi|minh|em)(?: voi)?|(?:toi|minh|em) muon|muon)\\s*[,!.]?\\s+)+",
         )
         private val TRAILING_FILLERS = Regex(
             "(?:\\s+(?:di|nhe|nha|nhe ban|giup (?:toi|minh|em)|dum|ho|voi|ne|nao|duoc khong|a|cai))+\\s*[.!?]*$|\\s*[.!?]+$",
@@ -285,22 +295,22 @@ class OfflineCommandParser {
         private const val PERCENT = "\\s*(?:%|phan tram)?"
 
         private val SAFE_TRAILING = Regex(
-            "(?:\\s+(?:nhe|nhe ban|giup (?:toi|minh|em)|duoc khong|dum|ho)\\b)+\\s*$",
+            "(?:\\s+(?:nhe|nhe ban|giup (?:toi|minh|em)|duoc khong|dum|ho|voi)\\b)+\\s*$",
         )
 
         private val VOLUME_SET = Regex(
-            "(?:dat |chinh |de |cho |set |tang |giam )?(?:am luong|volume|loa)\\s*(?:len|xuong|o|o muc|muc|thanh|ve|=|:|to)?\\s*(?:muc\\s*)?(\\d{1,3})$PERCENT",
+            "(?:dat |chinh |de |cho |set |tang |giam )?(?:am luong|volume|loa)\\s*(?:len|xuong|o|o muc|muc|thanh|ve|=|:|to)?\\s*(?:muc\\s*)?($NUMBER)$PERCENT",
         )
         private val MUTE = Regex("tat tieng|tat am|im lang|mute|cam")
         private const val VOLUME_SUBJECT = "(?:(?:am luong|volume|loa|nhac) )?"
         private val VOLUME_UP = Regex(
             "$VOLUME_SUBJECT(?:tang am luong|tang volume|tang loa|tang len|to len|to hon|to them|lon len|lon hon|vang hon|" +
-                "mo to|volume up|louder)(?:\\s+(?:them\\s+)?(\\d{1,3})$PERCENT)?" +
+                "mo to|volume up|louder)(?:\\s+(?:them\\s+)?($NUMBER)(?!\\s+(?:chut|ti|xiu))$PERCENT)?" +
                 "(?:\\s+(?:nua|chut|chut nua|mot chut|mot ti|ti|xiu|them))?",
         )
         private val VOLUME_DOWN = Regex(
             "$VOLUME_SUBJECT(?:giam am luong|giam volume|giam loa|giam xuong|nho lai|nho di|nho xuong|nho bot|nho hon|" +
-                "be lai|be di|ha am luong|volume down|quieter)(?:\\s+(?:bot\\s+)?(\\d{1,3})$PERCENT)?" +
+                "be lai|be di|ha am luong|volume down|quieter)(?:\\s+(?:bot\\s+)?($NUMBER)(?!\\s+(?:chut|ti|xiu))$PERCENT)?" +
                 "(?:\\s+(?:nua|chut|chut nua|mot chut|mot ti|ti|xiu|bot))?",
         )
         private val NEXT = Regex(
@@ -309,13 +319,13 @@ class OfflineCommandParser {
         )
         private val PREVIOUS = Regex(
             "(?:bai|ban) (?:truoc|vua roi|luc nay|truoc do)|quay lai bai(?: truoc)?|lui bai|" +
-                "tro lai bai truoc|previous(?: song| track)?|back",
+                "quay lai bai vua roi|tro lai bai truoc|previous(?: song| track)?|back",
         )
         private val PAUSE = Regex(
             "tam dung|tam dung nhac|dung|dung lai|dung nhac|ngung|ngung lai|ngung nhac|tat nhac|pause|stop",
         )
         private val RESUME = Regex(
-            "phat|phat tiep|phat nhac|phat nhac len|tiep tuc|tiep tuc phat|choi|choi tiep|bat nhac|" +
+            "phat|phat tiep|phat nhac|phat nhac len|tiep tuc|tiep tuc phat|tiep tuc phat nhac|choi|choi tiep|bat nhac|" +
                 "bat nhac len|mo nhac|mo nhac len|nghe tiep|bat lai|phat lai|play|resume",
         )
         private val NOW_PLAYING = Regex(
@@ -341,6 +351,10 @@ class OfflineCommandParser {
         private val DRIVE_PICK = Regex("(?:tai|download)\\s+(?:bai\\s+)?(?:so\\s+)?(\\d{1,2})")
         private val DRIVE_CONFIRM = Regex("tai|tai luon|tai ngay|(?:dong y|xac nhan|ok|yes) tai|(?:dong y|xac nhan) tai ve")
         private val TITLE_KINDS = setOf("bai", "bai hat", "ca khuc")
+        private val AMBIGUOUS_PLAY_TARGET = Regex(
+            "(?:(?:cai|bai|nhac|playlist) (?:do|nay|kia)|gi do(?: hay(?: hay)?)?|playlist)(?: (?:di|nha|voi))?",
+        )
+        private val AMBIGUOUS_DESCRIPTIONS = setOf("hay", "gi do hay", "gi do hay hay")
         private val ARTIST_SPLIT = Regex("(?:^|\\s)(?:cua|by)\\s+")
         private val GENERIC_WORDS = setOf("nhac", "bai", "bai hat", "ca khuc", "may bai", "vai bai", "cac bai")
     }

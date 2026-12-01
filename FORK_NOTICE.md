@@ -158,3 +158,8 @@ added by LaHo Music Player should carry their own SPDX header with
   and the static app shortcut "Hỏi LaHo" (`xml/laho_shortcuts.xml`), all opening `AssistantActivity`
   with `EXTRA_START_VOICE`. New permission `RECORD_AUDIO` (asked at first use). Evaluation:
   `docs/thesis/data/voice_commands_template.csv`, `docs/thesis/scripts/eval_voice.py`.
+- 2026-12-01: expanded the offline Vietnamese command parser for written numbers,
+  polite filler phrases, playlist/queue/sleep-timer/suggestion/Drive/audio-path requests,
+  and chained commands joined by "rồi" or "sau đó". Ambiguous references remain
+  unhandled for the online-assistant fallback. Added a labelled Vietnamese evaluation
+  corpus and a regression threshold test (`docs/thesis/data/offline_commands_eval.csv`).
