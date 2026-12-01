@@ -10,6 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import vn.laho.musicplayer.assistant.AgentListener
 import vn.laho.musicplayer.assistant.AssistantReply
 import vn.laho.musicplayer.assistant.OnlineAssistant
 import vn.laho.musicplayer.assistant.ToolRegistry
@@ -46,14 +47,14 @@ class AiPrivacyTest {
         var enabled = false
         val gate = GatedOnlineAssistant({ enabled }, { created++; EchoAssistant })
         assertNull(gate.current())
-        val reply = runBlocking { gate.handle("bật nhạc buồn", noTools) }
+        val reply = runBlocking { gate.handle("bật nhạc buồn", noTools, AgentListener.NONE) }
         assertEquals(AssistantReply.Source.NONE, reply.source)
         assertEquals(GatedOnlineAssistant.OFF_MESSAGE, reply.text)
         assertEquals(0, created)
 
         enabled = true
         assertSame(EchoAssistant, gate.current())
-        assertEquals("echo", runBlocking { gate.handle("x", noTools) }.text)
+        assertEquals("echo", runBlocking { gate.handle("x", noTools, AgentListener.NONE) }.text)
         assertEquals(1, created)
     }
 
@@ -73,7 +74,7 @@ class AiPrivacyTest {
     @Test
     fun missingFirebaseReportsOfflineOnlyNotOffSwitch() {
         val gate = GatedOnlineAssistant({ true }, { null })
-        assertEquals(GatedOnlineAssistant.NO_BACKEND, runBlocking { gate.handle("x", noTools) }.text)
+        assertEquals(GatedOnlineAssistant.NO_BACKEND, runBlocking { gate.handle("x", noTools, AgentListener.NONE) }.text)
     }
 
     @Test
@@ -116,7 +117,7 @@ class AiPrivacyTest {
     }
 
     private object EchoAssistant : OnlineAssistant {
-        override suspend fun handle(text: String, tools: ToolRegistry) =
+        override suspend fun handle(text: String, tools: ToolRegistry, listener: AgentListener) =
             AssistantReply("echo", AssistantReply.Source.ONLINE)
     }
 }

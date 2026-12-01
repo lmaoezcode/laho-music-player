@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import vn.laho.musicplayer.assistant.AssistantReply
 import vn.laho.musicplayer.assistant.OnlineAssistant
+import vn.laho.musicplayer.assistant.AgentListener
 import vn.laho.musicplayer.assistant.ToolRegistry
 
 /** Minimal persistence seam so the setting is unit-testable without Android. */
@@ -79,12 +80,12 @@ class GatedOnlineAssistant(
         return inner ?: create()?.also { inner = it }
     }
 
-    override suspend fun handle(text: String, tools: ToolRegistry): AssistantReply {
+    override suspend fun handle(text: String, tools: ToolRegistry, listener: AgentListener): AssistantReply {
         val backend = current() ?: return AssistantReply(
             if (enabled()) NO_BACKEND else OFF_MESSAGE,
             AssistantReply.Source.NONE,
         )
-        return backend.handle(text, tools)
+        return backend.handle(text, tools, listener)
     }
 
     companion object {
