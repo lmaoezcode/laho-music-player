@@ -120,6 +120,19 @@ Mỗi việc chạy trong một worktree riêng, tách nhánh từ `rc/1`. Chỉ
   - script `docs/thesis/scripts/eval_abx.py` tính tỉ lệ đúng và p-value cho từng người và cho cả nhóm.
 - Cập nhật `docs/thesis/chapters/00-khung-bao-cao.md` theo các tính năng mới (chỉ khung và gạch đầu dòng; báo cáo đầy đủ chưa viết).
 
+### Kết quả lượt Codex ngày 01/12/2026 (đã gộp vào `rc/1`, 393 test qua, build qua)
+
+- **CX-1 xong** (`codex/offline-commands`): bộ lệnh offline hiểu đúng 144/144 câu trong bộ đánh giá, trước đó là 91/144. Ngưỡng hồi quy đặt ở 95%. Chi tiết trong `docs/thesis/OFFLINE_COMMANDS_EVAL.md`.
+  - Cần chủ dự án xác nhận: tên playlist viết hoa (ví dụ "Chill") được ưu tiên hiểu là playlist; từ viết thường trùng với tâm trạng (ví dụ "quẩy") vẫn phát theo tâm trạng.
+- **CX-2 xong** (`codex/mood-worker`): foreground worker `dataSync` lập chỉ mục tâm trạng.
+  - Cần chủ dự án xác nhận: dùng unique work với chính sách `KEEP`, nên gõ `/index` khi đang chạy sẽ không khởi động lại.
+- **CX-4 xong** (`codex/thesis-test-kit`): `TEST_CHECKLIST.md` (77 dòng), bộ ABX trong `docs/thesis/eval/`, `eval_abx.py`.
+  - Cần chủ dự án xác nhận: mỗi người 20 lượt ABX cho mỗi điều kiện; phân tích USB và PEQ riêng; hiệu chỉnh Bonferroni với α = 0,025.
+- **CX-3 làm dở** (`codex/strings-vi-en`): Codex hết credit giữa chừng.
+  - Đã có: `GLOSSARY.md`, `LahoStringResourcesTest`, chuẩn hóa một phần chuỗi, chuyển chuỗi viết cứng ở `AssistantActivity`, `SuggestCard`, `AiPrivacyScreen`.
+  - **Còn lại:** rà nốt các màn Compose khác trong `vn.laho.musicplayer` (dsp/PEQ, signal, backup, voice, tv) xem còn chuỗi giao diện viết cứng không.
+- **Lưu ý khi chạy Codex trên máy này:** sandbox `workspace-write` trên Windows không ghi được vào `D:\KLTN HQMP\.git\worktrees\…` (lỗi `index.lock` Permission denied), kể cả khi đã thêm `--add-dir`. Codex chỉ sửa file; người bảo trì commit.
+
 ## 4. Việc chưa giao (cần chủ dự án hoặc thiết bị)
 
 - Thử `rc/1` trên Mi 11 (dùng checklist của CX-4) rồi gộp vào `laho`.
