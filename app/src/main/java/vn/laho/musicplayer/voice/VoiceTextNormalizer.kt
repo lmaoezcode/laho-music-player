@@ -4,6 +4,7 @@
 package vn.laho.musicplayer.voice
 
 import java.text.Normalizer
+import vn.laho.musicplayer.assistant.VietnameseText
 
 /**
  * Cleans recogniser output before it reaches [vn.laho.musicplayer.assistant.OfflineCommandParser].
@@ -68,51 +69,6 @@ object VoiceTextNormalizer {
 
     /** 0..999 in spoken Vietnamese ("một trăm lẻ năm", "hai mươi mốt", "mười lăm"); null if not a valid number. */
     internal fun parseNumber(t: List<String>): Int? {
-        if (t.isEmpty()) return null
-        var i = 0
-        var value = 0
-        var hasHundreds = false
-        val first = DIGITS[t[0]]
-        if (t.size >= 2 && t[1] == "trăm" && first != null && first in 1..9) {
-            value = first * 100
-            hasHundreds = true
-            i = 2
-        }
-        val rest = t.subList(i, t.size)
-        if (rest.isEmpty()) return if (hasHundreds) value else null
-
-        if (hasHundreds && (rest[0] == "linh" || rest[0] == "lẻ")) {
-            if (rest.size != 2) return null
-            val u = DIGITS[rest[1]] ?: return null
-            return if (u in 1..9) value + u else null
-        }
-        if (rest[0] == "mười") {
-            return when (rest.size) {
-                1 -> value + 10
-                2 -> {
-                    val u = (DIGITS[rest[1]] ?: UNIT_FORMS[rest[1]]) ?: return null
-                    if (rest[1] == "mốt" || rest[1] == "tư" || u == 0) null else value + 10 + u
-                }
-                else -> null
-            }
-        }
-        if (rest.size >= 2 && rest[1] == "mươi") {
-            val tens = DIGITS[rest[0]] ?: return null
-            if (tens !in 2..9) return null
-            return when (rest.size) {
-                2 -> value + tens * 10
-                3 -> {
-                    val u = (DIGITS[rest[2]] ?: UNIT_FORMS[rest[2]]) ?: return null
-                    if (u == 0) null else value + tens * 10 + u
-                }
-                else -> null
-            }
-        }
-        if (rest.size == 1) {
-            val d = DIGITS[rest[0]] ?: return null
-            // "một trăm năm" = 105 in everyday speech.
-            return value + d
-        }
-        return null
+        return VietnameseText.number(t.joinToString(" "))
     }
 }

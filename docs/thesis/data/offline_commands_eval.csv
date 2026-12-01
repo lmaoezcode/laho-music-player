@@ -1,0 +1,145 @@
+sentence,expected_tools,expected_primary
+phát tiếp,playback_control,action=play
+tiếp tục phát nhạc nhé,playback_control,action=play
+cho tôi nghe tiếp với,playback_control,action=play
+phat nhac len,playback_control,action=play
+tạm dừng,playback_control,action=pause
+giúp mình dừng nhạc nhé,playback_control,action=pause
+tam dung nhac,playback_control,action=pause
+LaHo ơi ngừng lại,playback_control,action=pause
+bài tiếp theo,playback_control,action=next
+giúp tôi chuyển bài với,playback_control,action=next
+bo qua bai nay,playback_control,action=next
+cho mình qua bài khác nhé,playback_control,action=next
+bài trước,playback_control,action=previous
+quay lại bài vừa rồi nhé,playback_control,action=previous
+lui bai,playback_control,action=previous
+cho tôi trở lại bài trước,playback_control,action=previous
+âm lượng 40,set_volume,level=40
+đặt âm lượng hai mươi,set_volume,level=20
+cho tôi âm lượng bảy mươi phần trăm,set_volume,level=70
+volume 55,set_volume,level=55
+tăng âm lượng,set_volume,delta=10
+tăng âm lượng thêm hai mươi,set_volume,delta=20
+cho mình mở to thêm mười lăm phần trăm nhé,set_volume,delta=15
+to lên chút nữa,set_volume,delta=10
+giảm âm lượng,set_volume,delta=-10
+giảm âm lượng bớt mười lăm,set_volume,delta=-15
+cho tôi nhỏ lại với,set_volume,delta=-10
+ha am luong hai muoi,set_volume,delta=-20
+tắt tiếng,set_volume,level=0
+giúp mình im lặng nhé,set_volume,level=0
+bài gì đây,get_now_playing,-
+cho tôi biết đang phát bài gì,get_now_playing,-
+tên bài hát này là gì,get_now_playing,-
+dang nghe bai nao vay,get_now_playing,-
+phát bài Lạc Trôi,search_and_play,query=Lạc Trôi
+giúp mình mở Nơi Này Có Anh nhé,search_and_play,query=Nơi Này Có Anh
+cho tôi nghe bài Em Đi với,search_and_play,query=Em Đi
+play Shape of You,search_and_play,query=Shape of You
+phát nhạc của Đen Vâu,search_and_play,artist=Đen Vâu
+cho tôi nghe nhạc của Sơn Tùng M-TP,search_and_play,artist=Sơn Tùng M-TP
+phát Lạc Trôi của Sơn Tùng,search_and_play,query=Lạc Trôi;artist=Sơn Tùng
+play Hello by Adele,search_and_play,query=Hello;artist=Adele
+tạo playlist nhạc buồn,create_playlist,mood=buon
+giúp mình tạo playlist nhạc vui nhé,create_playlist,mood=vui
+cho tôi làm danh sách phát nhạc nhẹ nhàng,create_playlist,mood=nhe_nhang
+tao playlist nhac soi dong,create_playlist,mood=soi_dong
+tạo playlist hai mươi bài nhạc buồn,create_playlist,limit=20;mood=buon
+tạo playlist mười lăm bài của Đen,create_playlist,limit=15;artist=Đen
+giúp tôi tạo playlist 25 bài của Mỹ Tâm,create_playlist,limit=25;artist=Mỹ Tâm
+lập danh sách phát mười bài Lạc Trôi,create_playlist,limit=10;query=Lạc Trôi
+tạo playlist tên Chill gồm hai mươi bài nhạc nhẹ nhàng,create_playlist,name=Chill;limit=20;mood=nhe_nhang
+tạo playlist tên Gym với mười lăm bài nhạc sôi động,create_playlist,name=Gym;limit=15;mood=soi_dong
+cho mình tạo playlist tên Đen gồm 12 bài của Đen nhé,create_playlist,name=Đen;limit=12;artist=Đen
+tạo một playlist mới nhạc lãng mạn,create_playlist,mood=lang_man
+phát playlist Chill,play_playlist,name=Chill;shuffle=false
+giúp mình mở playlist Buổi Sáng nhé,play_playlist,name=Buổi Sáng;shuffle=false
+cho tôi nghe playlist Nhạc Việt với,play_playlist,name=Nhạc Việt;shuffle=false
+play playlist Focus,play_playlist,name=Focus;shuffle=false
+phát playlist Chill ngẫu nhiên,play_playlist,name=Chill;shuffle=true
+mở ngẫu nhiên playlist Gym,play_playlist,name=Gym;shuffle=true
+cho tôi nghe playlist Đường Dài shuffle,play_playlist,name=Đường Dài;shuffle=true
+play random playlist Workout,play_playlist,name=Workout;shuffle=true
+thêm Lạc Trôi vào hàng đợi,queue_add,query=Lạc Trôi
+giúp mình thêm bài Em Đi vào hàng đợi nhé,queue_add,query=Em Đi
+cho tôi bỏ Nơi Này Có Anh vào danh sách chờ,queue_add,query=Nơi Này Có Anh
+add Hello into queue,queue_add,query=Hello
+thêm năm bài của Đen vào hàng đợi,queue_add,count=5;artist=Đen
+xếp hai mươi bài nhạc vui vào hàng đợi,queue_add,count=20;mood=vui
+cho tôi thêm mười lăm bài nhẹ nhàng vào danh sách chờ,queue_add,count=15;mood=nhe_nhang
+đưa 10 bài sôi động vào cuối hàng đợi,queue_add,count=10;mood=soi_dong
+xóa hàng đợi,queue_clear,-
+giúp mình dọn sạch hàng đợi nhé,queue_clear,-
+cho tôi làm trống danh sách chờ với,queue_clear,-
+clear queue,queue_clear,-
+hẹn giờ tắt nhạc sau 30 phút,sleep_timer,minutes=30
+giúp mình hẹn giờ ngủ mười lăm phút nhé,sleep_timer,minutes=15
+cho tôi đặt hẹn giờ tắt nhạc hai mươi phút,sleep_timer,minutes=20
+hen gio tat nhac sau bon muoi lam phut,sleep_timer,minutes=45
+một giờ nữa tắt nhạc,sleep_timer,minutes=60
+hai tiếng nữa thì dừng nhạc,sleep_timer,minutes=120
+hẹn giờ tắt nhạc sau 2 giờ,sleep_timer,minutes=120
+hủy hẹn giờ tắt nhạc,sleep_timer,minutes=0
+giúp mình bỏ hẹn giờ ngủ nhé,sleep_timer,minutes=0
+cho tôi tắt sleep timer,sleep_timer,minutes=0
+gợi ý nhạc cho tôi,suggest_for_now,-
+giúp mình gợi ý mười lăm bài nhé,suggest_for_now,count=15
+cho tôi nghe gì bây giờ với,suggest_for_now,-
+nhạc cho lúc này,suggest_for_now,-
+nhạc buổi sáng,suggest_for_now,context=buoi sang
+cho tôi nhạc tối khuya,suggest_for_now,context=toi khuya
+phát hai mươi bài nhạc buổi chiều,suggest_for_now,count=20;context=buoi chieu
+mo nhac dem khuya,suggest_for_now,context=dem khuya
+daily mix,daily_mix,-
+giúp mình mở daily mix nhé,daily_mix,-
+cho tôi mix hôm nay với,daily_mix,-
+phát playlist hôm nay,daily_mix,-
+daily mix hai mươi bài,daily_mix,count=20
+cho tôi mười lăm bài trong mix hôm nay,daily_mix,count=15
+nhạc hôm nay 25 bài,daily_mix,count=25
+mo danh sach hom nay,daily_mix,-
+bật nhạc buồn,play_by_mood,mood=buon
+giúp mình phát nhạc vui nhé,play_by_mood,mood=vui
+cho tôi nghe nhạc nhẹ nhàng với,play_by_mood,mood=nhe_nhang
+mo nhac soi dong,play_by_mood,mood=soi_dong
+phát vài bài lãng mạn,play_by_mood,mood=lang_man
+cho mình nhạc tập trung nhé,play_by_mood,mood=tap_trung
+bật nhạc để tập gym,play_by_mood,mood=soi_dong
+nghe nhạc dễ ngủ,play_by_mood,mood=nhe_nhang
+tìm Lạc Trôi trên Drive,drive_search,query=Lạc Trôi
+giúp mình tìm bài Em Đi trong Google Drive nhé,drive_search,query=Em Đi
+cho tôi search Hello on Drive,drive_search,query=Hello
+tim Noi Nay Co Anh tren drive,drive_search,query=Noi Nay Co Anh
+tải bài Có Chắc Yêu Là Đây từ Drive,drive_search,query=Có Chắc Yêu Là Đây
+giúp tôi download Shape of You from Drive,drive_search,query=Shape of You
+tìm file Nhạc cưới ở drive,drive_search,query=Nhạc cưới
+cho mình tìm Mưa trên Google Drive với,drive_search,query=Mưa
+đường tín hiệu hiện tại thế nào,explain_audio_path,aspect=all
+giúp mình giải thích đường âm thanh nhé,explain_audio_path,aspect=all
+tôi đang nghe bit-perfect không,explain_audio_path,aspect=bit_perfect
+cho tôi biết có đang bit perfect không,explain_audio_path,aspect=bit_perfect
+codec Bluetooth hiện tại là gì,explain_audio_path,aspect=codec
+giúp mình xem codec LDAC nhé,explain_audio_path,aspect=codec
+đang phát ở tần số bao nhiêu,explain_audio_path,aspect=sample_rate
+cho tôi biết sample rate hiện tại,explain_audio_path,aspect=sample_rate
+tạo playlist hai mươi bài nhạc buồn rồi phát ngẫu nhiên,create_playlist|play_playlist,mood=buon;limit=20|shuffle=true
+tạo playlist nhạc vui sau đó phát,create_playlist|play_playlist,mood=vui|shuffle=false
+tìm Lạc Trôi trên Drive rồi tải về,drive_search|drive_download,query=Lạc Trôi|file_id=1
+tìm Em Đi trên Drive sau đó tải bài đầu,drive_search|drive_download,query=Em Đi|file_id=1
+tăng âm lượng rồi chuyển bài,set_volume|playback_control,delta=10|action=next
+tạm dừng sau đó phát tiếp,playback_control|playback_control,action=pause|action=play
+thêm năm bài của Đen vào hàng đợi rồi phát tiếp,queue_add|playback_control,count=5;artist=Đen|action=play
+đặt âm lượng hai mươi rồi mở bài Lạc Trôi,set_volume|search_and_play,level=20|query=Lạc Trôi
+hôm nay trời đẹp quá,null,-
+tôi đang buồn,null,-
+mở cái đó đi,null,-
+thêm vào đi,null,-
+tạo playlist,null,-
+phát playlist,null,-
+hẹn giờ giúp tôi,null,-
+tìm nhạc trên drive,null,-
+cho tôi nghe nhạc hay,null,-
+âm lượng vừa thôi,null,-
+phát bài gì đó hay hay,null,-
+được rồi,null,-

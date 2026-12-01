@@ -70,6 +70,46 @@ class OfflineCommandParserTest {
     }
 
     @Test
+    fun writtenNumbersAndPoliteFillers() {
+        assertParses(volume("level" to 40), "âm lượng bốn mươi", "cho tôi âm lượng bốn mươi nhé")
+        assertParses(volume("delta" to 15), "tăng âm lượng thêm mười lăm")
+        assertParses(volume("delta" to -20), "giúp mình giảm âm lượng bớt hai mươi với")
+        assertEquals(45, VietnameseText.number("bốn mươi lăm"))
+        assertEquals(105, VietnameseText.number("một trăm linh năm"))
+        assertNull(VietnameseText.number("vài"))
+    }
+
+    @Test
+    fun writtenNumbersWorkForAgentAndSuggestionTools() {
+        assertParses(
+            ToolCall("sleep_timer", mapOf("minutes" to 15)),
+            "hẹn giờ ngủ mười lăm phút",
+        )
+        assertParses(
+            ToolCall("queue_add", mapOf("artist" to "Đen", "count" to 20)),
+            "thêm hai mươi bài của Đen vào hàng đợi",
+        )
+        assertParses(
+            ToolCall("create_playlist", mapOf("limit" to 15, "mood" to "buon")),
+            "tạo playlist mười lăm bài nhạc buồn",
+        )
+        assertParses(
+            ToolCall("suggest_for_now", mapOf("count" to 20)),
+            "gợi ý hai mươi bài",
+        )
+        assertParses(
+            ToolCall("daily_mix", mapOf("count" to 15)),
+            "daily mix mười lăm bài",
+        )
+    }
+
+    @Test
+    fun ambiguousReferencesAreNotGuessed() = assertParses(
+        null,
+        "mở cái đó đi", "phát bài gì đó hay hay", "cho tôi nghe nhạc hay",
+    )
+
+    @Test
     fun nowPlaying() = assertParses(
         ToolCall("get_now_playing"),
         "bài gì đây?", "đang phát bài gì vậy", "bài này là bài gì", "tên bài hát này",
