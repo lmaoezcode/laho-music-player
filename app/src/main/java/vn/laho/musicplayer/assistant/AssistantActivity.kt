@@ -19,6 +19,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -43,7 +44,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -66,6 +67,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.shared.presentation.components.icons.Icon
+import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.ui.theme.RhythmTheme
 import kotlinx.coroutines.Job
 import vn.laho.musicplayer.assistant.commands.BenchCommand
@@ -351,7 +354,11 @@ private fun AssistantScreen(viewModel: AssistantViewModel, onBack: () -> Unit, v
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.laho_assistant_title)) },
-                navigationIcon = { OutlinedButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp)) { Text("←") } },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(RhythmIcons.Back, contentDescription = stringResource(R.string.cd_back))
+                    }
+                },
             )
         },
     ) { padding ->
@@ -394,7 +401,10 @@ private fun AssistantScreen(viewModel: AssistantViewModel, onBack: () -> Unit, v
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 for (suggestion in SUGGESTIONS) {
-                    AssistChip(onClick = { viewModel.send(suggestion) }, label = { Text(suggestion) })
+                    AssistChip(
+                        onClick = { viewModel.send(suggestion.command) },
+                        label = { Text(stringResource(suggestion.labelRes)) },
+                    )
                 }
             }
 
@@ -408,7 +418,7 @@ private fun AssistantScreen(viewModel: AssistantViewModel, onBack: () -> Unit, v
                     value = voice.preview(input),
                     onValueChange = { if (!voice.listening) input = it },
                     modifier = Modifier.weight(1f).then(voice.inputModifier),
-                    placeholder = { Text("Nhập lệnh…") },
+                    placeholder = { Text(stringResource(R.string.laho_assistant_input_hint)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { viewModel.send(input); input = "" }),
@@ -424,7 +434,7 @@ private fun AssistantScreen(viewModel: AssistantViewModel, onBack: () -> Unit, v
                 Button(
                     onClick = { viewModel.send(input); input = "" },
                     enabled = input.isNotBlank() && !viewModel.busy,
-                ) { Text("Gửi") }
+                ) { Text(stringResource(R.string.laho_assistant_send)) }
             }
         }
     }
@@ -451,7 +461,13 @@ private fun MessageBubble(message: ChatMessage) {
             )
             if (message.source != null && message.source != AssistantReply.Source.NONE) {
                 Text(
-                    text = if (message.source == AssistantReply.Source.OFFLINE) "offline" else "online",
+                    text = stringResource(
+                        if (message.source == AssistantReply.Source.OFFLINE) {
+                            R.string.laho_assistant_source_offline
+                        } else {
+                            R.string.laho_assistant_source_online
+                        },
+                    ),
                     color = colors.outline,
                     style = MaterialTheme.typography.labelSmall,
                 )
@@ -460,4 +476,14 @@ private fun MessageBubble(message: ChatMessage) {
     }
 }
 
-private val SUGGESTIONS = listOf("Bài tiếp", "Bài trước", "Tạm dừng", "Phát tiếp", "To lên", "Nhỏ lại", "Bài gì đây?")
+private data class QuickSuggestion(@StringRes val labelRes: Int, val command: String)
+
+private val SUGGESTIONS = listOf(
+    QuickSuggestion(R.string.laho_assistant_suggestion_next, "Bài tiếp"),
+    QuickSuggestion(R.string.laho_assistant_suggestion_previous, "Bài trước"),
+    QuickSuggestion(R.string.laho_assistant_suggestion_pause, "Tạm dừng"),
+    QuickSuggestion(R.string.laho_assistant_suggestion_resume, "Phát tiếp"),
+    QuickSuggestion(R.string.laho_assistant_suggestion_volume_up, "To lên"),
+    QuickSuggestion(R.string.laho_assistant_suggestion_volume_down, "Nhỏ lại"),
+    QuickSuggestion(R.string.laho_assistant_suggestion_current_song, "Bài gì đây?"),
+)

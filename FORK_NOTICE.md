@@ -175,3 +175,7 @@ added by LaHo Music Player should carry their own SPDX header with
   13+ notification permission is requested only when indexing is started. The worker re-checks
   the online-AI privacy switch at execution time and skips Gemini when it is off; on-device audio
   feature extraction and the existing incremental resume format are unchanged.
+- 2026-12-01: standardized all LaHo-owned English and Vietnamese UI resources, localized the
+  remaining hardcoded Compose controls and suggestion context labels, documented the bilingual
+  terminology in `docs/handoff/GLOSSARY.md`, and added a unit test that keeps `laho_*` keys unique
+  and identical across both locales with matching format-placeholder indices and types.
