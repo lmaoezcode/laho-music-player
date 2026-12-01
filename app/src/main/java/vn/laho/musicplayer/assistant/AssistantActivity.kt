@@ -3,9 +3,12 @@
 
 package vn.laho.musicplayer.assistant
 
+import android.Manifest
 import android.app.Application
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.util.Log
@@ -59,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import chromahub.rhythm.app.R
@@ -147,6 +151,8 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
     )
     var busy by mutableStateOf(false)
         private set
+    var notificationPermissionRequests by mutableIntStateOf(0)
+        private set
 
     /** "Gợi ý cho bạn" card; refreshed on start and after each request. */
     var suggestPreview by mutableStateOf<SuggestPreview?>(null)
@@ -181,6 +187,9 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         if (trimmed.isEmpty() || busy) return
+        if (trimmed.substringBefore(' ').equals("/index", ignoreCase = true) && Build.VERSION.SDK_INT >= 33) {
+            notificationPermissionRequests++
+        }
         messages += ChatMessage(fromUser = true, text = trimmed)
         busy = true
         val routed = commands.route(trimmed)
@@ -304,6 +313,7 @@ private fun AssistantScreen(viewModel: AssistantViewModel, onBack: () -> Unit, v
     val backupConsent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         viewModel.onBackupConsentResult(result.data)
     }
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val pendingBackupConsent by viewModel.backupAuth.pending.collectAsState()
     LaunchedEffect(pendingBackupConsent) {
         val intent = viewModel.backupAuth.consumePending() ?: return@LaunchedEffect
@@ -322,6 +332,16 @@ private fun AssistantScreen(viewModel: AssistantViewModel, onBack: () -> Unit, v
     }
     val context = androidx.compose.ui.platform.LocalContext.current
     val aiEnabled by viewModel.onlineAiEnabled.collectAsState()
+
+    LaunchedEffect(viewModel.notificationPermissionRequests) {
+        if (
+            viewModel.notificationPermissionRequests > 0 &&
+            Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     LaunchedEffect(viewModel.messages.size) {
         if (viewModel.messages.isNotEmpty()) listState.animateScrollToItem(viewModel.messages.lastIndex)

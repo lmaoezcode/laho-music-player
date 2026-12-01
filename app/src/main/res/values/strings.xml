@@ -2845,6 +2845,12 @@
     <string name="settings_laho_usb_driver_desc">Stream directly to a USB DAC with LaHo\'s own driver, bypassing the Android mixer: bit-perfect on Android 10+. Disables the equalizer, DSP effects and crossfade; other apps\' sound goes to the phone speaker while the DAC is in use. Restart the app to apply.</string>
     <string name="settings_laho_usb_driver_unsupported">Requires Android 10 or newer.</string>
     <string name="laho_assistant_title">LaHo Assistant</string>
+    <string name="laho_mood_notification_channel">Mood indexing</string>
+    <string name="laho_mood_notification_title">Building mood index</string>
+    <string name="laho_mood_notification_audio">Analysing audio %1$d/%2$d</string>
+    <string name="laho_mood_notification_llm">Gemini classification %1$d/%2$d</string>
+    <string name="laho_mood_notification_done">Mood index complete</string>
+    <string name="laho_mood_notification_stop">Stop</string>
     <string name="laho_assistant_entry">LaHo Assistant (experimental)</string>
     <string name="laho_assistant_entry_desc">Control playback by text or voice: next, pause, volume, play a song from your library, find and download music from Google Drive (/drive). Basic commands work offline.</string>
     <string name="laho_peq_title">LaHo parametric EQ</string>

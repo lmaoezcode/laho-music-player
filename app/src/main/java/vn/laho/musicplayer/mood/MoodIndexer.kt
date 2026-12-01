@@ -41,7 +41,7 @@ class MoodIndexer(
     private val onError: (Exception) -> Unit = {},
 ) {
 
-    suspend fun run(onProgress: (IndexProgress) -> Unit = {}): IndexReport {
+    suspend fun run(onProgress: suspend (IndexProgress) -> Unit = {}): IndexReport {
         val songs = library()
         val records = store.all().associateBy { it.songId }.toMutableMap()
 
