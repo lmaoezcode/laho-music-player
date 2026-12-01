@@ -168,3 +168,10 @@ added by LaHo Music Player should carry their own SPDX header with
   and chained commands joined by "rồi" or "sau đó". Ambiguous references remain
   unhandled for the online-assistant fallback. Added a labelled Vietnamese evaluation
   corpus and a regression threshold test (`docs/thesis/data/offline_commands_eval.csv`).
+- 2026-12-01: moved resumable mood indexing to a unique foreground WorkManager job
+  (`vn.laho.musicplayer.mood.MoodIndexWorker`) with data-sync foreground-service type and a
+  low-priority progress notification. `/index` enqueues the job, `/stop` cancels it, and `/mood`
+  reports its persisted state and progress after the assistant screen or app is closed. Android
+  13+ notification permission is requested only when indexing is started. The worker re-checks
+  the online-AI privacy switch at execution time and skips Gemini when it is off; on-device audio
+  feature extraction and the existing incremental resume format are unchanged.

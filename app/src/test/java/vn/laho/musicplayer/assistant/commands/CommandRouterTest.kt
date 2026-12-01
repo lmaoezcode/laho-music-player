@@ -15,7 +15,7 @@ class CommandRouterTest {
         override suspend fun run(input: String, chat: ChatSink) = Unit
     }
 
-    private val mood = Fake(listOf("/index", "/mood"))
+    private val mood = Fake(listOf("/index", "/mood", "/stop"))
     private val meta = Fake(listOf("/meta"))
     private val drive = Fake(listOf("/drive"))
     private val router = CommandRouter(listOf(mood, meta, drive))
@@ -25,6 +25,7 @@ class CommandRouterTest {
         assertSame(mood, cmd)
         assertEquals("/mood export", input)
         assertSame(mood, router.route("/index")!!.first)
+        assertSame(mood, router.route("/stop")!!.first)
         assertSame(drive, router.route("/DRIVE login")!!.first)
     }
 
